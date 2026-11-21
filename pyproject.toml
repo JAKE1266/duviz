@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duviz"
+version = "1.0.0"
+description = "duviz —— 零依赖的磁盘占用可视化命令行工具:树状占比 / 条形图 / Top 大文件 / 排除规则"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    # 自研终端排版微库(CJK 对齐),与项目集共同维护
+    "cjktable @ git+https://github.com/JAKE1266/cjktable.git",
+]
+license = { text = "MIT" }
+authors = [{ name = "JAKE1266" }]
+keywords = ["disk", "usage", "du", "visualization", "cli", "scanner"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Chinese (Simplified)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Filesystems",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/JAKE1266/duviz"
+Issues = "https://github.com/JAKE1266/duviz/issues"
+
+[project.scripts]
+duviz = "duviz.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
