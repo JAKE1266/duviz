@@ -18,6 +18,13 @@ from .core.render import render_top, render_tree
 from .core.scanner import biggest_files, fmt_size, scan, walk_stats
 
 
+def _configure_standard_streams() -> None:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def cmd_report(args) -> int:
     exclude = [p.strip() for p in args.exclude.split(",") if p.strip()] if args.exclude else None
     try:
@@ -57,7 +64,7 @@ def cmd_report(args) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="duviz",
-        description="duviz —— 零依赖的磁盘占用可视化:树状占比 / 条形图 / Top 大文件",
+        description="duviz —— 零运行时依赖的磁盘占用可视化:树状占比 / 条形图 / Top 大文件",
     )
     parser.add_argument("--version", action="version", version=f"duviz {__version__}")
     parser.add_argument("path", nargs="?", default=".", help="目标目录(默认当前目录)")
@@ -73,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    _configure_standard_streams()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.depth < 0 or args.top < 0:

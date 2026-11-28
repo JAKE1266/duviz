@@ -1,11 +1,12 @@
 # duviz
 
-> 零依赖的磁盘占用可视化:`du` 的答案,树状占比 + 条形图 + Top 大文件。
+> 零运行时依赖的磁盘占用可视化:`du` 的答案,树状占比 + 条形图 + Top 大文件。
 > 一眼看出"这 100 GB 到底被谁吃了"。
 
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Dependencies](https://img.shields.io/badge/dependencies-cjktable%20%28self--built%29-blue)
+![Dependencies](https://img.shields.io/badge/dependencies-0-blue)
+![CI](https://github.com/JAKE1266/duviz/actions/workflows/ci.yml/badge.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
 ## ✨ 特性
@@ -17,17 +18,26 @@
 - 🔗 **符号链接不跟随**:防环路、防重复计数
 - 🛡 **健壮扫描**:无权限条目跳过并计数,不中断整体
 - 📤 **可脚本化**:`--json` 输出完整扫描树
-- 🖥 **中文友好**:渲染复用自研微库 [cjktable](https://github.com/JAKE1266/cjktable)
+- 🖥 **中文友好**:私有内嵌 CJK 排版原语,不依赖外部 `cjktable` 包
 
 ## 📦 安装
+
+从 GitHub Release 安装经过 CI 验证的 wheel:
+
+```bash
+python -m pip install https://github.com/JAKE1266/duviz/releases/download/v1.0.1/duviz-1.0.1-py3-none-any.whl
+```
+
+从源码安装或直接运行:
 
 ```bash
 git clone https://github.com/JAKE1266/duviz.git
 cd duviz
-python -m duviz --help          # 克隆即用
-
-pip install .                   # 或安装为命令(获得 duviz 命令)
+PYTHONPATH=src python -m duviz --help   # 克隆即用
+python -m pip install .                 # 安装为命令(获得 duviz 命令)
 ```
+
+当前版本尚未发布到 PyPI;Release wheel 与源码安装均不需要第三方运行时依赖。
 
 ## 🚀 快速上手
 
@@ -41,7 +51,7 @@ duviz . --top 20 --json        # 给脚本用
 ### 效果预览
 
 ```
-duviz · 磁盘占用 v1.0.0
+duviz · 磁盘占用 v1.0.1
 目录:D:\work\project
 总大小 37.2 KB | 13 个文件 | 4 个子目录
 
@@ -86,31 +96,39 @@ duviz [路径] [--depth N] [--top N] [--exclude 模式] [--json]
 无权限读取的条目会被跳过并计数(标题栏与 JSON 中可见),
 其余部分照常统计——不因为一个系统目录而放弃整个扫描。
 
-**Q: 想发布到 PyPI?**
-`duviz` 是占位名,发布前请在 `pyproject.toml` 换一个未被占用的名字。
+**Q: 从哪里安装?**
+当前尚未发布到 PyPI。可安装 [v1.0.1 Release wheel](https://github.com/JAKE1266/duviz/releases/tag/v1.0.1),
+或执行 `python -m pip install .` 从源码构建安装;两者均为零运行时依赖。
 
 ## 📁 项目结构
 
 ```
 duviz/
-├── .github/workflows/ci.yml   # CI:三系统 × Python 3.9-3.13,并用仓库自身做冒烟
+├── .github/workflows/ci.yml   # 构建 + 12 个已安装 wheel 测试作业(共 13 个)
 ├── src/duviz/
 │   ├── core/
 │   │   ├── scanner.py         # 目录扫描、聚合、Top 文件、排除规则
-│   │   └── render.py          # 树状占比渲染(排版原语来自 cjktable)
+│   │   └── render.py          # 树状占比渲染
+│   ├── _vendor/cjktable/      # 私有内嵌 CJK 排版原语
+│   ├── __main__.py            # python -m duviz
 │   └── cli.py                 # 命令行入口
-├── tests/                     # 20 个单元测试(临时目录构造确定大小的文件)
+├── tests/                     # 21 个单元测试 + 已安装发行包冒烟
+├── CHANGELOG.md
+├── MANIFEST.in
 └── pyproject.toml
 ```
 
 ## 🧪 开发与测试
 
 ```bash
-PYTHONPATH="src;../cjktable/src" python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
+python -m pip install build twine
+python -m build
+python -m twine check dist/*
 ```
 
-> 测试依赖同系列微库 [cjktable](https://github.com/JAKE1266/cjktable);
-> 单独克隆本仓库时,请把它放到与 `duviz` 平级的目录,或 `pip install` 后运行。
+CI 会在仓库外临时目录安装构建出的真实 wheel,再运行 `tests/smoke_installed.py`
+和全部单元测试,避免源码路径掩盖打包缺失。
 
 ## 🗺 路线图
 

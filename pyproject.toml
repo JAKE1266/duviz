@@ -4,14 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "duviz"
-version = "1.0.0"
-description = "duviz —— 零依赖的磁盘占用可视化命令行工具:树状占比 / 条形图 / Top 大文件 / 排除规则"
+version = "1.0.1"
+description = "duviz —— 零运行时依赖的磁盘占用可视化命令行工具:树状占比 / 条形图 / Top 大文件 / 排除规则"
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = [
-    # 自研终端排版微库(CJK 对齐),与项目集共同维护
-    "cjktable @ git+https://github.com/JAKE1266/cjktable.git",
-]
+dependencies = []
 license = { text = "MIT" }
 authors = [{ name = "JAKE1266" }]
 keywords = ["disk", "usage", "du", "visualization", "cli", "scanner"]

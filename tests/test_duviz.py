@@ -4,6 +4,8 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -137,7 +139,7 @@ class RenderTest(TempTree):
         self.assertNotIn("big.txt", shallow)  # depth=1 不展示孙级
 
     def test_top_table_alignment(self):
-        from cjktable import width
+        from duviz._vendor.cjktable import width
         root = scan(self.root)
         out = render_top(biggest_files(root, top=10))
         self.assertIn("video.bin", out)
@@ -186,6 +188,25 @@ class CliTest(TempTree):
         code, _, err = self.run_cli(str(self.root), "--top", "-1")
         self.assertEqual(code, 1)
         self.assertIn("不能为负", err)
+
+
+class LegacyEncodingCliTest(unittest.TestCase):
+    def test_utf8_output_under_legacy_encoding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "项目"
+            root.mkdir()
+            (root / "说明.txt").write_bytes(b"x" * 512)
+            env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+            result = subprocess.run(
+                [sys.executable, "-m", "duviz", str(root)],
+                capture_output=True,
+                env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+            output = result.stdout.decode("utf-8")
+            self.assertIn("项目", output)
+            self.assertIn("说明.txt", output)
+            self.assertIn("总大小 512 B", output)
 
 
 if __name__ == "__main__":

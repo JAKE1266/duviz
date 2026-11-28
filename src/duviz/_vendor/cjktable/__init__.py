@@ -1,8 +1,8 @@
-"""cjktable —— CJK 感知的终端表格与文本排版微库。
+"""duviz 私有内嵌的 CJK 终端排版原语。
 
 让含中文/日文/韩文与 emoji 的文本在等宽终端里真正对齐::
 
-    from cjktable import table, bars, width, pad, truncate
+    from duviz._vendor.cjktable import table, bars, width, pad, truncate
 
     print(table(
         ["商品", "数量", "单价"],
@@ -10,8 +10,8 @@
     ))
 """
 
-from cjktable.core import char_width, pad, truncate, width
-from cjktable.render import bars, table
+from duviz._vendor.cjktable.core import char_width, pad, truncate, width
+from duviz._vendor.cjktable.render import bars, table
 
 __version__ = "0.1.0"
 

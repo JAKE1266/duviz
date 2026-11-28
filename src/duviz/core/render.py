@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from cjktable import table as cjk_table
-from cjktable import truncate
+from duviz._vendor.cjktable import table as cjk_table
+from duviz._vendor.cjktable import truncate
 
 from duviz.core.scanner import Node, fmt_size
 
